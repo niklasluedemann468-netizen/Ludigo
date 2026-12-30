@@ -55,7 +55,9 @@ function formatDate(value: string) {
   const [year, month, day] = value.split("-");
   return `${day}.${month}.${year}`;
 }
-export default function SurpriseSearchBox() {
+export default function SurpriseSearchBox({preview=false}:{preview?:boolean}={}) {
+  const [campingType,setCampingType]=useState('Stellplatz (Wohnmobil/Wohnwagen)');
+  const [testCompleted,setTestCompleted]=useState(false);
   const [departure, setDeparture] = useState("");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
@@ -87,7 +89,7 @@ export default function SurpriseSearchBox() {
     setShowContactForm(false);
     setShowPreview(false);
     setError("");
-    setSentRequestId(null);
+    setSentRequestId(null);setTestCompleted(false);
     setSendError("");
   }
   function togglePreference(
@@ -152,7 +154,7 @@ export default function SurpriseSearchBox() {
     setShowContactForm(false);
     setShowPreview(false);
     setContact(emptyContact);
-    setSentRequestId(null);
+    setSentRequestId(null);setTestCompleted(false);
     setSendError("");
   }
   function selectIdea(id: string) {
@@ -160,16 +162,16 @@ export default function SurpriseSearchBox() {
     setShowContactForm(false);
     setShowPreview(false);
     setContact(emptyContact);
-    setSentRequestId(null);
+    setSentRequestId(null);setTestCompleted(false);
     setSendError("");
   }
   function prepareRequest(id: string) {
     setSelectedIdeaId(id);
     setShowContactForm(true);
     setShowPreview(false);
-    setContact(emptyContact);
+    setContact(preview?{...emptyContact,firstName:"Test",lastName:"Camper",email:"test@example.com"}:emptyContact);
     setError("");
-    setSentRequestId(null);
+    setSentRequestId(null);setTestCompleted(false);
     setSendError("");
     window.setTimeout(() => {
       document
@@ -225,7 +227,7 @@ export default function SurpriseSearchBox() {
     setShowPreview(true);
   }
   async function sendSurpriseRequest() {
-    if (!request || !selectedIdeaId || !showPreview || isSending || sentRequestId) return;
+    if (!request || !selectedIdeaId || !showPreview || isSending || sentRequestId || testCompleted) return;
     setIsSending(true);
     setSendError("");
     try {
@@ -237,6 +239,7 @@ export default function SurpriseSearchBox() {
           lastName: contact.lastName.trim(),
           email: contact.email.trim(),
           phone: contact.phone.trim() || null,
+          campingType,
           departure: request.departure,
           startDate: request.startDate,
           endDate: request.endDate,
@@ -249,8 +252,9 @@ export default function SurpriseSearchBox() {
           website: "",
         }),
       });
-      const result: { success?: boolean; requestId?: string; error?: string } =
+      const result: { success?: boolean; requestId?: string; error?: string; preview?:boolean } =
         await response.json();
+      if(response.ok&&result.success&&result.preview){setTestCompleted(true);return;}
       if (!response.ok || !result.success || !result.requestId) {
         throw new Error(result.error || "Die Anfrage konnte nicht gespeichert werden.");
       }
@@ -293,6 +297,7 @@ export default function SurpriseSearchBox() {
             "0 8px 30px rgba(0,0,0,0.06)",
         }}
       >
+        <div style={{marginBottom:20}}><label htmlFor="camping-type" style={{fontWeight:700}}>Wie möchtest du campen?</label><select required id="camping-type" style={{...inputStyle,marginTop:8}} value={campingType} onChange={event=>{setCampingType(event.target.value);resetResults();}}>{["Stellplatz (Wohnmobil/Wohnwagen)","Zeltstellplatz","Mobilheim","Offen für alles auf dem Campingplatz"].map(type=><option key={type}>{type}</option>)}</select></div>
         <div style={{ marginBottom: 20 }}>
           <label
             htmlFor="surprise-departure"
@@ -479,7 +484,7 @@ export default function SurpriseSearchBox() {
           type="submit"
           style={buttonStyle}
         >
-          Überraschungsreise entdecken
+          Camping-Überraschung entdecken
         </button>
       </form>
       {request && matches && (
@@ -493,13 +498,14 @@ export default function SurpriseSearchBox() {
           }}
         >
           <h2 style={{ marginTop: 0 }}>
-            🎁 Dein LÜDIGO Surprise-Profil
+            🎁 Dein Camping-Surprise-Profil
           </h2>
           <p>
             Deine Wünsche stehen fest – das
             Reiseziel bleibt geheim!
           </p>
           <p>
+            <strong>Campingart:</strong> {campingType}<br/>
             <strong>Abfahrtsort:</strong>{" "}
             {request.departure}
           </p>
@@ -736,6 +742,7 @@ export default function SurpriseSearchBox() {
             <h3 style={{ marginTop: 30 }}>
               Deine Kontaktdaten
             </h3>
+            {preview&&<p>Testversion: Bitte nur fiktive Kontaktdaten verwenden. Es werden keine Anfragen gespeichert oder E-Mails verschickt.</p>}
             <form
               onSubmit={handleContactSubmit}
               style={{
@@ -829,7 +836,7 @@ export default function SurpriseSearchBox() {
                   htmlFor="contact-wishes"
                   style={{ fontWeight: 700 }}
                 >
-                  Zusätzliche Reisewünsche
+                  Zusätzliche Campingwünsche
                   (optional)
                 </label>
                 <textarea
@@ -986,14 +993,13 @@ export default function SurpriseSearchBox() {
                     fontWeight: 700,
                   }}
                 >
-                  Die Vorschau ist unverbindlich. Erst mit dem folgenden Button
-                  wird deine Anfrage gespeichert. Es erfolgt keine Reisebuchung.
+                  {preview?'Die Testanfrage wird nur technisch geprüft, nicht gespeichert und nicht per E-Mail verschickt.':'Die Vorschau ist unverbindlich. Mit dem folgenden Button wird deine Anfrage gespeichert. Es erfolgt keine Reisebuchung.'}
                 </p>
-                {sentRequestId ? (
+                {testCompleted ? <div role="status" style={{padding:16,background:'#d7f4df',borderRadius:10}}><strong>Testanfrage erfolgreich geprüft.</strong><p>Keine Anfrage gespeichert, keine E-Mail verschickt, keine Reise gebucht.</p></div> : sentRequestId ? (
                   <div role="status" style={{ padding: 16, background: "#d7f4df", borderRadius: 10 }}>
                     <strong>✓ Deine Anfrage wurde erfolgreich gespeichert.</strong>
                     <p>Deine Anfrage-ID: <strong>{sentRequestId}</strong></p>
-                    <p>Dies ist noch keine Reisebuchung. Eine E-Mail-Benachrichtigung ist noch nicht eingerichtet.</p>
+                    <p>Dies ist noch keine Reisebuchung. Deine Anfrage wird vom LÜDIGO-Team bearbeitet.</p>
                   </div>
                 ) : (
                   <>
@@ -1004,9 +1010,9 @@ export default function SurpriseSearchBox() {
                       disabled={isSending}
                       style={{ ...buttonStyle, opacity: isSending ? 0.65 : 1 }}
                     >
-                      {isSending ? "Anfrage wird gespeichert …" : "Unverbindliche Anfrage absenden →"}
+                      {isSending ? "Anfrage wird geprüft …" : preview?"Testanfrage prüfen →":"Unverbindliche Anfrage absenden →"}
                     </button>
-                    <p style={{ fontSize: 13 }}>Mit dem Absenden übermittelst du deine Angaben zur Bearbeitung deiner Anfrage. Es wird keine Reise gebucht.</p>
+                    <p style={{ fontSize: 13 }}>Es wird keine Reise gebucht.</p>
                   </>
                 )}
               </div>
@@ -1020,9 +1026,7 @@ export default function SurpriseSearchBox() {
           fontSize: 13,
         }}
       >
-        Testversion: Noch keine echte
-        Reisevermittlung, Buchung
-        oder Zahlung.
+        {preview?"Testversion – keine Speicherung, Buchung oder Zahlung.":"Das LÜDIGO-Team prüft deine Anfrage unverbindlich."}
       </p>
     </div>
   );

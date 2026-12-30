@@ -42,9 +42,9 @@ const templates: IdeaTemplate[] = [
   {
     id: "meer",
     preference: "Strand & Meer",
-    title: "Deine maritime Überraschung",
+    title: "Camping am Wasser",
     teaser:
-      "Meeresluft und entspannte Stunden am Wasser – wohin es geht, bleibt geheim.",
+      "Ein Campingwochenende an der Küste oder in Strandnähe – wohin es geht, bleibt geheim.",
     highlights: [
       "Maritimes Flair",
       "Zeit am Wasser",
@@ -56,9 +56,9 @@ const templates: IdeaTemplate[] = [
   {
     id: "natur",
     preference: "Natur",
-    title: "Deine Auszeit im Grünen",
+    title: "Camping mitten in der Natur",
     teaser:
-      "Natur, frische Luft und neue Perspektiven: eine Überraschung für Entdecker.",
+      "Ein Campingplatz zwischen Wäldern, Seen und frischer Luft – das Ziel bleibt geheim.",
     highlights: [
       "Natur erleben",
       "Ruhe finden",
@@ -70,9 +70,9 @@ const templates: IdeaTemplate[] = [
   {
     id: "city",
     preference: "Städtereise",
-    title: "Dein unbekannter Citytrip",
+    title: "Camping & Städte entdecken",
     teaser:
-      "Neue Gassen, Kultur und spannende Eindrücke – die Stadt bleibt geheim.",
+      "Ein Campingplatz als Ausgangspunkt für einen kleinen Kulturtrip. Die Stadt bleibt geheim.",
     highlights: [
       "Stadt entdecken",
       "Kultur & Atmosphäre",
@@ -84,9 +84,9 @@ const templates: IdeaTemplate[] = [
   {
     id: "wellness",
     preference: "Wellness",
-    title: "Deine Wohlfühl-Überraschung",
+    title: "Entspannt campen",
     teaser:
-      "Eine erholsame Auszeit mit Raum zum Abschalten – das Ziel bleibt geheim.",
+      "Ein ruhiges Campingwochenende zum Abschalten – konkrete Ausstattung wird noch geprüft.",
     highlights: [
       "Erholung",
       "Entspannung",
@@ -98,9 +98,9 @@ const templates: IdeaTemplate[] = [
   {
     id: "aktiv",
     preference: "Aktivurlaub",
-    title: "Dein kleines Abenteuer",
+    title: "Camping-Abenteuer",
     teaser:
-      "Bewegung und neue Eindrücke für eine aktive Überraschung.",
+      "Ein Campingplatz als Startpunkt für aktive Tage in der Natur.",
     highlights: [
       "Aktiv unterwegs",
       "Neues entdecken",
@@ -246,7 +246,7 @@ export function matchSurprises(
     note:
       "Die Auswahl berücksichtigt ausschließlich deine gewählten Reisevorlieben. " +
       "Reisezeitraum und Budget beeinflussen die Reihenfolge. " +
-      "Es wurden keine konkreten Reiseziele, Preise, Anreisen oder Verfügbarkeiten geprüft. " +
+      "Es wurden keine konkreten Campingplätze, Mobilheime, Preise, Anreisen oder Verfügbarkeiten geprüft. " +
       "Die Budgetgewichtung ist keine Preisprognose.",
   };
 }

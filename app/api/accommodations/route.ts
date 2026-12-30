@@ -10,6 +10,7 @@ import { featurePresentation } from '../../lib/feature-badges';
 import {sortAccommodations} from '../../lib/accommodation-view';
 import type {SortOption} from '../../lib/accommodation-types';
 import {campingListing,scopeCampingParams} from '../../lib/search/camping-scope';
+import {readCampingPreviewFeed} from '../../lib/camping-preview-feed';
 type Row = Record<string, unknown>;
 type PageBuilder = () => {
     range(from: number, to: number): PromiseLike<{
@@ -179,8 +180,9 @@ export async function GET(request: Request) {
             if (c.type && c.type !== 'campsite' || c.excludedTypes.includes('campsite'))
                 return;
             try {
-                const client = getCampingSupabase();
-                const rows = await scan(() => client.from('camping_info_campsites').select('*').order('id', { ascending: true }), 'camping_info_campsites', warnings);
+                const preview=process.env.VERCEL_ENV!=='production'&&!process.env.SUPABASE_SECRET_KEY;
+                const rows=preview?readCampingPreviewFeed():await (async()=>{const client=getCampingSupabase();return scan(()=>client.from('camping_info_campsites').select('*').order('id',{ascending:true}),'camping_info_campsites',warnings);})();
+                if(preview)warnings.add('Testversion: gespeicherter Camping.info-Partnerfeed. Preise und Verfügbarkeit beim Partner prüfen.');
                 for (const row of rows) {
                     if (!geoMatches(row, c) || !campingListing({accommodation_type:'campsite',country:string(row.country)}) || !string(row.affiliate_url))
                         continue;
@@ -188,7 +190,7 @@ export async function GET(request: Request) {
                     if (item)
                         all.push(item);
                 }
-                sourceStates.camping = warnings.has(warningsForSource.camping_info_campsites) ? 'partial' : 'loaded';
+                sourceStates.camping = preview?'preview_feed':warnings.has(warningsForSource.camping_info_campsites) ? 'partial' : 'loaded';
             }
             catch {
                 warnings.add(warningsForSource.camping_info_campsites);

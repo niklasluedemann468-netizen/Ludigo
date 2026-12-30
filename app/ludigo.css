@@ -77,3 +77,41 @@
 @media(max-width:560px){.camping-hero .hero-visual{height:245px}.camping-hero .hero-description{font-size:14px}.camping-hero h1{font-size:38px}.camping-destination-grid{grid-template-columns:1fr}.camping-alternatives{padding:16px}.camping-alternatives .cards{grid-template-columns:1fr}}
 
 .camping-partner-note{margin-top:22px;display:flex;align-items:center;gap:12px;padding:12px 18px;background:var(--mint);border-radius:10px;font-size:12px;color:var(--ink)}.camping-partner-note .icon{color:var(--green)}
+
+/* Immersive, camping-focused layout; existing LÜDIGO brand untouched. */
+:root{--ink:#163c31;--green:#24654c;--green-dark:#174b36;--cream:#f7f6ef;--mint:#e7efe4;--line:#dce4d9}
+.site-header{height:92px}
+.camping-hero.hero{display:block;min-height:475px;padding:0;margin-top:8px;margin-bottom:0;border-radius:26px;overflow:hidden;background:#204941;isolation:isolate;}
+.camping-hero .hero-visual{position:absolute;height:100%;inset:0;z-index:-2}
+.camping-hero .hero-image{width:100%;height:100%;border-radius:0;object-position:55% 52%}
+.camping-hero:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(8,41,31,.91) 0%,rgba(8,41,31,.78) 32%,rgba(8,41,31,.30) 62%,rgba(8,41,31,.03) 100%)}
+.camping-hero .hero-copy{padding:55px 56px 75px;width:min(650px,70%);color:#fff}
+.camping-hero .hero-copy h1{font-size:clamp(48px,6.1vw,82px);letter-spacing:-3px;margin-top:16px}
+.camping-hero h1 em{color:#dbeacd;font-size:1.04em}
+.camping-hero .eyebrow,.camping-hero .hero-description,.camping-hero .hero-bottom{color:#f3f5e9}
+.camping-hero .eyebrow>span{background:#dbeacd}
+.camping-hero .hero-description{max-width:470px;font-size:16px;line-height:1.67;margin:18px 0}
+.camping-hero .hero-bottom{font-size:12px;margin-top:21px}
+.camping-hero-cta{background:#e5efdc!important;color:#163c31!important;font-size:13px}
+.camping-hero-cta:hover{background:#fff!important}
+.camping-hero+.search-section{margin-top:-36px;width:min(1150px,calc(100% - 130px))}
+.camping-hero+.search-section .search-box{box-shadow:0 12px 40px #173a3625}
+.camping-products{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:34px}
+.camping-product{display:flex;align-items:center;text-align:left;background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;gap:14px;color:var(--ink);transition:transform .2s,background .2s}
+.camping-product:hover{transform:translateY(-2px);background:#edf3e6}
+.camping-product>.icon:first-child{width:34px;height:34px;background:#e8f0e2;padding:7px;border-radius:9px;color:var(--green)}
+.camping-product>.icon:last-child{margin-left:auto;width:19px}
+.camping-product h3{font-size:16px;margin-bottom:5px}
+.camping-product p{font-size:12px;color:var(--muted);line-height:1.5}
+.camping-product-surprise{background:#eaf1e1;border-color:#d6e4cc}
+.camping-surprise-promo{display:grid;grid-template-columns:1.05fr .95fr;gap:0;overflow:hidden;border-radius:24px;background:#e8efe2;margin-bottom:55px;min-height:310px}
+.camping-surprise-promo>div{padding:44px}
+.camping-surprise-promo h2{margin:12px 0}
+.camping-surprise-promo p:not(.eyebrow){color:var(--muted);max-width:380px;margin:12px 0 23px}
+.camping-surprise-promo img{width:100%;height:100%;object-fit:cover;min-height:280px}
+.camping-surprise-layout{display:grid;grid-template-columns:.8fr 1.2fr;gap:36px;margin-block:50px 70px}
+.camping-surprise-layout h2{margin-bottom:15px}
+.camping-surprise-layout p{color:var(--muted)}
+.camping-surprise-layout aside{border-radius:16px;background:var(--mint);padding:24px;margin-top:24px}
+@media(max-width:850px){.camping-hero.hero{min-height:420px}.camping-hero .hero-copy{padding:44px 35px 70px;width:80%}.camping-hero .hero-copy h1{font-size:58px}.camping-hero+.search-section{width:calc(100% - 80px)}.camping-products{grid-template-columns:1fr}.camping-surprise-promo>div{padding:30px}.camping-surprise-layout{grid-template-columns:1fr}}
+@media(max-width:560px){.camping-hero.hero{min-height:430px;border-radius:18px}.camping-hero .hero-copy{width:100%;padding:35px 24px 65px}.camping-hero .hero-copy h1{font-size:46px;letter-spacing:-2px}.camping-hero .hero-description{font-size:14px;max-width:275px}.camping-hero:after{background:linear-gradient(90deg,rgba(8,41,31,.87),rgba(8,41,31,.35))}.camping-hero+.search-section{width:calc(100% - 50px);margin-top:-36px}.camping-surprise-promo{grid-template-columns:1fr}.camping-surprise-promo img{height:220px;min-height:0}.camping-products{gap:10px}}

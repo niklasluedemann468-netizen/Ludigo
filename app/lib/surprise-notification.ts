@@ -1,6 +1,8 @@
 import 'server-only';
 import nodemailer from 'nodemailer';
-import { buildSurpriseEmail, surpriseInbox, type SurpriseNotification } from './surprise-email';
+import { buildSurpriseEmail, surpriseInbox, type SurpriseNotification,type CampingResearchIdea } from './surprise-email';
+import {getCampingSupabase} from './camping-supabase';
+import {europeanCountry} from './search/camping-scope';
 
 export async function sendSurpriseNotification(requestId: string, data: SurpriseNotification): Promise<'accepted' | 'not_configured' | 'failed'> {
   const password = process.env.SURPRISE_SMTP_PASSWORD;
@@ -17,7 +19,19 @@ export async function sendSurpriseNotification(requestId: string, data: Surprise
     logger: false, debug: false, disableFileAccess: true, disableUrlAccess: true,
   });
   try {
-    const message = buildSurpriseEmail(requestId, data);
+    let ideas:CampingResearchIdea[]=[];
+    try{
+      const client=getCampingSupabase();
+      const {data:rows,error}=await client.from('camping_info_campsites').select('name,city,region,country,affiliate_url').order('id',{ascending:true}).limit(1000);
+      if(!error&&rows){
+        const valid=(rows as CampingResearchIdea[]).filter(row=>europeanCountry(row.country)&&typeof row.name==='string'&&typeof row.affiliate_url==='string'&&/^https?:\/\//i.test(row.affiliate_url));
+        const theme=data.selectedIdea==='meer'?/meer|küste|adria|ostsee|nordsee|strand|atlantik/i:data.selectedIdea==='natur'||data.selectedIdea==='aktiv'?/see|wald|berg|alpen|heide|harz|natur/i:null;
+        const preferred=theme?valid.filter(row=>theme.test([row.name,row.region].join(' '))):valid;
+        const pool=preferred.length?preferred:valid;
+        ideas=[...pool].sort(()=>Math.random()-.5).slice(0,5);
+      }
+    }catch{console.error('Camping Surprise candidate lookup unavailable; sending enquiry without candidates.');}
+    const message = buildSurpriseEmail(requestId, data,ideas);
     const result = await transport.sendMail({ ...message, from: { name: 'LÜDIGO Surprise', address: user } });
     if (!result.accepted?.some(address => String(address).toLowerCase() === surpriseInbox)) throw new Error('Recipient not accepted');
     return 'accepted';
