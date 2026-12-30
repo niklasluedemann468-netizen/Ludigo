@@ -1,6 +1,13 @@
-import Link from 'next/link';
-import { Icon, worldLinks } from './components/LudigoChrome';
-const descriptions=['Camping, Ferienwohnung oder Hotel: Hier beginnt deine Unterkunftssuche.','Neue Kurztrip-Ideen für alle, die sich gern überraschen lassen.','Radtouren, E-Bike-Ausflüge und neue Perspektiven auf zwei Rädern.','Gemeinsame Erlebnisse und Reisewünsche für Busreisen entdecken.'];
-export default function TravelWorlds(){
- return <section className="worlds-section" id="reisewelten"><div className="wrap"><div className="section-heading"><div><p className="eyebrow">SO VIELE ARTEN, LOSZUFAHREN</p><h2>Deine Reise. <em>Deine Welt.</em></h2><p>Heute eine passende Unterkunft. Morgen vielleicht eine ganz neue Idee.</p></div></div><div className="worlds-grid">{worldLinks.map((world,index)=><Link key={world.key} href={world.href} className={`world ${index===0?'world-live':''}`}><span className="world-top"><Icon name={world.icon}/><span>{index===0?'JETZT ENTDECKEN':'REISEANGEBOTE IN PLANUNG'}</span></span><h3>{index===0?'Ein Ort für dich.':world.title}</h3><p>{descriptions[index]}</p><span className="world-link">{index===0?'Unterkünfte entdecken':'Reisewelt entdecken'}<span aria-hidden="true">↗</span></span></Link>)}</div></div></section>;
+'use client';
+import { Icon } from './components/LudigoChrome';
+const destinations=[
+ {country:'Italien',description:'Gardasee, Adria und die Küsten des Südens'},
+ {country:'Kroatien',description:'Adriaküste, Inseln und türkisblaues Meer'},
+ {country:'Frankreich',description:'Atlantik, Provence und Mittelmeer'},
+ {country:'Deutschland',description:'Seen, Berge und Nord- und Ostsee'},
+ {country:'Niederlande',description:'Dünen, Küste und naturnahe Plätze'},
+ {country:'Spanien',description:'Mittelmeer, Atlantik und sonnige Regionen'},
+];
+export default function TravelWorlds({onChoose}:{onChoose:(country:string)=>void}){
+ return <section className="worlds-section" id="reisewelten"><div className="wrap"><div className="section-heading"><div><h2>Entdecke <em>Europa.</em></h2><p>Wähle ein Land und verfeinere deine Campingwünsche.</p></div></div><div className="worlds-grid camping-destination-grid">{destinations.map(({country,description})=><button type="button" key={country} className="world camping-destination" onClick={()=>onChoose(country)}><span className="world-top"><Icon name="pin"/></span><h3>{country}</h3><p>{description}</p><span className="world-link">Campingplätze entdecken <Icon name="arrow"/></span></button>)}</div></div></section>;
 }

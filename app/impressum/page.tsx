@@ -87,8 +87,8 @@ export default function ImpressumPage() {
 
           <p>
             LÜDIGO ist eine Such- und Empfehlungsplattform für
-            Reiseunterkünfte. Nutzer können anhand ihrer individuellen
-            Wünsche nach passenden Unterkünften suchen.
+            Campingplätze und Mobilheime in Europa. Nutzer können anhand ihrer individuellen
+            Wünsche nach passenden Campingangeboten suchen.
           </p>
 
           <p>

@@ -7,9 +7,10 @@ import "./ludigo.css";
 const bodyFont = DM_Sans({variable:"--font-body",subsets:["latin"],display:"swap"});
 const headingFont = Manrope({variable:"--font-heading",subsets:["latin"],display:"swap"});
 export const metadata: Metadata = {
-  title: "LÜDIGO – Urlaub auf deine Art",
-  description: "Beschreibe deine Reise und entdecke passende Hotels, Ferienwohnungen und Campingplätze. Urlaub auf deine Art mit LÜDIGO.",
+  title: "LÜDIGO – Campingplätze & Mobilheime in Europa",
+  description: "Entdecke Campingplätze und Mobilheime in Europa. Beschreibe deinen Campingurlaub und finde passende Angebote bei Campingpartnern.",
+  robots: process.env.VERCEL_ENV === "production" ? {index:true,follow:true} : {index:false,follow:false},
 };
 export default function RootLayout({children}:{children:ReactNode}) {
- return <html lang="de" className={`${bodyFont.variable} ${headingFont.variable}`}><body>{children}</body></html>;
+ return <html lang="de" className={`${bodyFont.variable} ${headingFont.variable}`}><body>{process.env.VERCEL_ENV !== 'production' && <div className="preview-bar"><span><span className="status-dot"/> Camping-Testversion – die Live-Seite bleibt unverändert</span></div>}{children}</body></html>;
 }

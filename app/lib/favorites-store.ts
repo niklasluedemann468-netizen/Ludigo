@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import type { SearchResult } from './accommodation-types';
 import { readFavorites } from './accommodation-view';
-const storageKey = 'ludigo-favorites-v1';
+const storageKey = 'ludigo-camping-favorites-v1';
 const eventName = 'ludigo-favorites-changed';
 const empty: SearchResult[] = [];
 let snapshot: SearchResult[] = empty, previousRaw: string | null | undefined;

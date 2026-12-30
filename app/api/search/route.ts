@@ -1,6 +1,6 @@
 import OpenAI from 'openai';
 import { knownFeatures } from '../../lib/search/catalog';
-import { accommodationTypes } from '../../lib/search/criteria';
+
 import { mergeAiCriteria } from '../../lib/search/ai-criteria';
 import { destinationData } from '../../lib/search/destination-data';
 import { resolveDestination } from '../../lib/search/destinations';
@@ -28,7 +28,7 @@ const properties = {
     country: { type: ['string', 'null'], maxLength: 120 }, region: { type: ['string', 'null'], maxLength: 120 }, city: { type: ['string', 'null'], maxLength: 120 },
     month: nullableNumber(1, 12, true), nights: nullableNumber(1, 3650, true), guests: nullableNumber(1, 1000, true),
     total_budget: nullableNumber(0, 100000000), max_price_per_night: nullableNumber(0, 10000000),
-    accommodation_type: { type: ['string', 'null'], enum: [...accommodationTypes, null] },
+    accommodation_type: { type: ['string', 'null'], enum: ['campsite', null] },
     features: { type: 'array', items: { type: 'string', enum: [...knownFeatures] }, maxItems: 40 },
 };
 export async function POST(request: Request) {
@@ -59,7 +59,7 @@ export async function POST(request: Request) {
             model: process.env.OPENAI_SEARCH_MODEL || 'gpt-4.1-mini',
             max_output_tokens: 1000,
             text: { format: { type: 'json_schema', name: 'travel_criteria', strict: true, schema: { type: 'object', additionalProperties: false, properties, required: Object.keys(properties) } } },
-            input: [{ role: 'system', content: 'Extrahiere ausschließlich ausdrücklich genannte Reisekriterien. Erfinde keine Orte oder Merkmale. Nicht genannte Werte sind null. Länder und Orte mit den deutschen gebräuchlichen Namen. features enthält ausschließlich positiv verlangte Pflichtmerkmale; keine verneinten, unwichtigen oder nur optionalen Wünsche. Nutze nur die vorgegebenen Keys. 600 Euro insgesamt ist total_budget; 100 Euro pro Nacht ist max_price_per_night. Antworte als JSON.' }, { role: 'user', content: query.trim() }],
+            input: [{ role: 'system', content: 'Extrahiere ausschließlich ausdrücklich genannte Camping-Reisekriterien für europäische Campingplätze und Mobilheime. Verwende camping_mobile_home, wenn ausdrücklich ein Mobilheim gewünscht ist. Hotel- und Ferienwohnungssuchen werden nicht unterstützt. Erfinde keine Orte oder Merkmale. Nicht genannte Werte sind null. Länder und Orte mit den deutschen gebräuchlichen Namen. features enthält ausschließlich positiv verlangte Pflichtmerkmale; keine verneinten, unwichtigen oder nur optionalen Wünsche. Nutze nur die vorgegebenen Keys. 600 Euro insgesamt ist total_budget; 100 Euro pro Nacht ist max_price_per_night. Antworte als JSON.' }, { role: 'user', content: query.trim() }],
         });
         if (response.status !== 'completed' || !response.output_text)
             throw new Error('Incomplete response');

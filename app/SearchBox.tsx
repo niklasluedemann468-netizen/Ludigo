@@ -26,6 +26,7 @@ import {applyTextBudget} from "./lib/search/text-budget";
 import {applyScopedCriteria} from "./lib/search/scoped-criteria";
 import {mergeAiCriteria} from "./lib/search/ai-criteria";
 import {placeIntent,placeResolved} from "./lib/search/destinations";
+import {scopeCampingParams,nonCampingRequested,mobileHomeRequested,type CampingMode} from "./lib/search/camping-scope";
 
 function containsWholeTerm(text: string, term: string): boolean {
   const normalizedText = text
@@ -57,7 +58,9 @@ function containsWholeTerm(text: string, term: string): boolean {
 
 export default function SearchBox() {
   const [selectedAccommodationType, setSelectedAccommodationType] =
-  useState<"campsite" | "holiday_apartment" | "hotel" | null>(null);
+  useState<"campsite" | "holiday_apartment" | "hotel" | null>("campsite");
+  const [campingMode,setCampingMode]=useState<CampingMode>("all");
+  const [alternatives,setAlternatives]=useState<SearchResult[]>([]);
   const [adults, setAdults] = useState(2);
   const [children, setChildren] = useState(0);
   const [babies, setBabies] = useState(0);
@@ -89,7 +92,7 @@ const [lastParams,setLastParams]=useState('');
 const requestSequence=useRef(0);
 function invalidateSearch(){
   requestSequence.current++;
-  setResults([]);setTotalCount(0);setNextPage(null);setLastParams('');setMessage('');setIsSearching(false);
+  setResults([]);setAlternatives([]);setTotalCount(0);setNextPage(null);setLastParams('');setMessage('');setIsSearching(false);
 }
 
   function startListening() {
@@ -252,7 +255,7 @@ const accommodationTypeSynonyms = {
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>,requestId:number) {
     event.preventDefault();
     setIsSearching(true);
-    setResults([]);
+    setResults([]);setAlternatives([]);
     setTotalCount(0);
     setNextPage(null);
     setLastParams('');
@@ -267,10 +270,11 @@ const accommodationTypeSynonyms = {
 
     if (!text) {
       setMessage("Bitte beschreibe kurz deine Reisewünsche.");
-      setResults([]);
+      setResults([]);setAlternatives([]);
       return;
     }
     
+    if(nonCampingRequested(query)) throw new Error("LÜDIGO ist auf Campingplätze und Mobilheime in Europa spezialisiert. Bitte beschreibe deinen Campingurlaub.");
     const normalizedText = normalizeSearchText(text);
 
 for (const guestType of guestTypes) {
@@ -10407,7 +10411,7 @@ if (
 
 applyScopedCriteria(params,query);
 applyTextBudget(params,query,Number(params.get('max_guests')??adults+children+babies));
-const typeTerms = [...Object.values(accommodationTypeSynonyms).flat(), 'camping', 'campingplatz', 'campingurlaub', 'zeltplatz'];
+const typeTerms = ['camping', 'campingplatz', 'campingurlaub', 'zeltplatz', 'mobilheim', 'mobilheime', 'mobile home', 'mobile homes', 'stellplatz','stellplätze'];
 const typedAccommodation = typeTerms.some(term=>containsWholeTerm(normalizedText,term));
 const typeOnlyText = normalizedText.replace(/\b(?:ich|suche|such|finde|bitte|mir|ein|eine|einen|einem|einer|nach)\b/gu,' ').replace(/\s+/g,' ').trim();
 const onlyAccommodationType = typeTerms.some(term=>normalizeSearchText(term)===typeOnlyText);
@@ -10507,12 +10511,13 @@ mapSearchParamsToDbFeatures(params);
 // Sicherheitshalber nach dem Mapping noch einmal bereinigen
 cleanupSearchParams(params);
 
-const finished = finishLocalCriteria(params,query,{checkIn,checkOut,guests:adults+children+babies,requireCapacity:guestsChanged,selectedType:selectedAccommodationType});
+const finished = finishLocalCriteria(params,query,{checkIn,checkOut,guests:adults+children+babies,requireCapacity:guestsChanged,selectedType:"campsite"});
+finished.params=scopeCampingParams(finished.params,campingMode,query);
 if(requestSequence.current!==requestId)return;
 const understoodLocally = [...finished.params.keys()].some(key=>!['type','guests','currency','check_in','check_out','nights','year'].includes(key)&&(key!=='max_guests'||params.has('max_guests'))) || params.has('nights') || explicitDateRange(query.toLowerCase())!==null;
 if(aiNeedsClarification)throw new Error('Dein Reisewunsch ist mehrdeutig. Bitte nenne das Reiseziel und die Kriterien genauer.');
 if (unresolvedPlace && requestedPlace&&!placeResolved(finished.params,requestedPlace)) throw new Error("Das Reiseziel konnte nicht sicher erkannt werden. Bitte nenne den Ort und das Land genauer.");
-if(needsAiUnderstanding&&!aiUnderstoodQuery&&!understoodLocally)throw new Error([...finished.warnings,...searchWarnings,'Dein Reisewunsch konnte nicht sicher erkannt werden. Es werden 0 Treffer angezeigt. Bitte nenne das Reiseziel oder die Kriterien genauer.'].join(' '));
+if(needsAiUnderstanding&&!aiUnderstoodQuery&&!understoodLocally&&!mobileHomeRequested(query)&&campingMode!=="mobile_home"&&!onlyAccommodationType)throw new Error([...finished.warnings,...searchWarnings,'Dein Reisewunsch konnte nicht sicher erkannt werden. Es werden 0 Treffer angezeigt. Bitte nenne das Reiseziel oder die Kriterien genauer.'].join(' '));
 if (![...finished.params.keys()].some(key=>!["guests","currency","check_in","check_out","nights","year"].includes(key))) throw new Error("Dein Reisewunsch konnte nicht sicher erkannt werden. Bitte nenne ein Reiseziel oder eine Unterkunftsart.");
 searchWarnings.push(...finished.warnings);
 setCheckIn(finished.params.get("check_in")!);
@@ -10534,17 +10539,18 @@ if (!response.ok) {
   setMessage(
     data.error ?? "Bei der Suche ist ein Fehler aufgetreten."
   );
-  setResults([]);
+  setResults([]);setAlternatives([]);
   setNextPage(null);setTotalCount(0);setLastParams('');
   setIsSearching(false);
   return;
 }
 
 setResults(data.accommodations ?? []);
+setAlternatives(data.alternatives??[]);
 setNextPage(data.next_page??null);setTotalCount(data.total??data.accommodations?.length??0);
 const warnings = [...new Set([...searchWarnings,...(Array.isArray(data.warnings)?data.warnings:[])])];
 if (Array.isArray(data.missing_features) && data.missing_features.length) warnings.push("Für einige Pflichtmerkmale fehlen bestätigte Unterkunftsdaten. Bitte passe deine Kriterien an.");
-const summary = data.accommodations?.length ? `${data.total??data.accommodations.length} passende Unterkunft(en) gefunden.` : "Keine passende Unterkunft gefunden.";
+const summary = data.accommodations?.length ? `${data.total??data.accommodations.length} passende Campingplätze gefunden.` : "Keine bestätigten Campingtreffer gefunden.";
 setMessage([summary,...warnings].join(" "));
 
   }
@@ -10560,14 +10566,16 @@ setMessage([summary,...warnings].join(" "));
       if(!response.ok)throw new Error(data.error||'Die Ergebnisse konnten nicht geladen werden.');
       const received:SearchResult[]=data.accommodations??[];
       setResults(previous=>append?[...new Map([...previous,...received].map(item=>[item.id,item])).values()]:received);
+      if(!append)setAlternatives(data.alternatives??[]);
       setSortOption(sort);setNextPage(data.next_page??null);setTotalCount(data.total??received.length);setLastParams(requestParams.toString());
-      setMessage([`${data.total??received.length} passende Unterkunft(en) gefunden.`,...(data.warnings??[])].join(' '));
+      setMessage([`${data.total??received.length} passende Campingplätze gefunden.`,...(data.warnings??[])].join(' '));
     }catch(error){if(requestSequence.current===requestId)setMessage(error instanceof Error?error.message:'Die Ergebnisse konnten nicht geladen werden. Bitte versuche es erneut.');}
     finally{if(requestSequence.current===requestId)setIsSearching(false);}
   }
   return <AccommodationPage
     query={query} onQueryChange={value=>{invalidateSearch();setQuery(value);}}
-    selectedType={selectedAccommodationType} onTypeChange={value=>{invalidateSearch();setSelectedAccommodationType(value);}}
+    selectedType={selectedAccommodationType} onTypeChange={()=>{invalidateSearch();setSelectedAccommodationType("campsite");}}
+    campingMode={campingMode} onCampingModeChange={mode=>{invalidateSearch();setCampingMode(mode);}} alternatives={alternatives}
     checkIn={checkIn} checkOut={checkOut} onCheckInChange={value=>{invalidateSearch();setCheckIn(value);}} onCheckOutChange={value=>{invalidateSearch();setCheckOut(value);}}
     adults={adults} childrenCount={children} babies={babies}
     onAdultsChange={v=>{invalidateSearch();setAdults(v);setGuestsChanged(true);}} onChildrenChange={v=>{invalidateSearch();setChildren(v);setGuestsChanged(true);}} onBabiesChange={v=>{invalidateSearch();setBabies(v);setGuestsChanged(true);}}
@@ -10576,7 +10584,7 @@ setMessage([summary,...warnings].join(" "));
     onSubmit={async (event) => {
       const requestId=++requestSequence.current;
       try { await handleSubmit(event,requestId); }
-      catch (error) { if(requestSequence.current===requestId){setMessage(error instanceof Error ? error.message : "Die Suche konnte gerade nicht geladen werden. Bitte versuche es erneut."); setResults([]);setNextPage(null);setTotalCount(0);setLastParams('');} }
+      catch (error) { if(requestSequence.current===requestId){setMessage(error instanceof Error ? error.message : "Die Suche konnte gerade nicht geladen werden. Bitte versuche es erneut."); setResults([]);setAlternatives([]);setNextPage(null);setTotalCount(0);setLastParams('');} }
       finally { if(requestSequence.current===requestId)setIsSearching(false); }
     }}
   />;

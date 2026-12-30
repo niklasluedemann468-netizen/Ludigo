@@ -1,9 +1,11 @@
 import type { SearchResult } from './accommodation-types';
 import { canonicalFeature, featureAncestors, featureValue } from './search/features';
 import { readSearchCriteria } from './search/criteria';
+import {campingFeatures} from './search/camping-scope';
 
 export type FeatureBadge = { key: string; icon: string; label: string; detail?: string; kind?: 'required' | 'preferred' | 'excluded' };
 const groups: [string, Record<string, string>][] = [
+  ['tent', campingFeatures],
   ['beach', { near_sea: 'Meernähe', seafront: 'Direkt am Meer', near_beach: 'Strandnähe', beachfront: 'Direkt am Strand', near_water: 'Wassernähe', accessible_beach: 'Barrierefreier Strandzugang' }],
   ['lake', { near_lake: 'Seenähe', lakefront: 'Direkt am See' }],
   ['water', { near_river: 'Flussnähe', canoeing: 'Kanufahren', fishing: 'Angeln', diving: 'Tauchen', snorkeling: 'Schnorcheln', windsurfing: 'Windsurfen' }],
@@ -62,7 +64,7 @@ export function searchCriteriaBadges(value: string): FeatureBadge[] {
     const add=(key:string,icon:string,label:string)=>badges.push({key,icon,label,kind:'required'});
     const destination=[c.params.get('city'),c.params.get('region'),c.params.get('country')].filter((part,index,all)=>part&&all.indexOf(part)===index).join(', ');
     if(destination)add('destination','pin',destination);
-    const types:Record<string,string>={hotel:'Hotel',campsite:'Camping',holiday_apartment:'Ferienwohnung',holiday_home:'Ferienhaus',villa:'Villa',hostel:'Hostel',guesthouse:'Pension',bed_and_breakfast:'Bed & Breakfast',resort:'Resort',chalet:'Chalet',cabin:'Hütte',bungalow:'Bungalow'};
+    const types:Record<string,string>={hotel:'Hotel',campsite:'Campingplatz',holiday_apartment:'Ferienwohnung',holiday_home:'Ferienhaus',villa:'Villa',hostel:'Hostel',guesthouse:'Pension',bed_and_breakfast:'Bed & Breakfast',resort:'Resort',chalet:'Chalet',cabin:'Hütte',bungalow:'Bungalow'};
     if(c.type)add('type','bed',types[c.type]??c.type);
     if(c.params.has('check_in')&&c.params.has('check_out')){
       const format=(date:string)=>date.split('-').reverse().join('.');

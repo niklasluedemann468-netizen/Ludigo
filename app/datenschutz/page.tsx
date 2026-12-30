@@ -125,13 +125,13 @@ export default function DatenschutzPage() {
             LÜDIGO verwendet Supabase als technische Datenbank- und
             Backend-Infrastruktur. Dabei werden insbesondere Daten
             verarbeitet, die für die Bereitstellung und Durchführung der
-            Unterkunftssuche erforderlich sind.
+            Campingsuche erforderlich sind.
           </p>
 
           <p>
             Welche Daten im Einzelfall verarbeitet werden, hängt von der
             Nutzung der angebotenen Funktionen ab. Die Verarbeitung dient
-            insbesondere der Bereitstellung von Unterkunftsdaten und
+            insbesondere der Bereitstellung von Campingplatzdaten und
             Suchergebnissen.
           </p>
 
@@ -140,7 +140,7 @@ export default function DatenschutzPage() {
             speziellere Rechtsgrundlage eingreift, erfolgt die Verarbeitung
             auf Grundlage von Art. 6 Abs. 1 lit. f DSGVO. Unser berechtigtes
             Interesse besteht in der technischen Bereitstellung einer
-            funktionsfähigen Unterkunftssuche.
+            funktionsfähigen Campingsuche.
           </p>
         </section>
 
@@ -163,7 +163,7 @@ export default function DatenschutzPage() {
 
           <p>
             Nutzer sollten in das Suchfeld keine sensiblen oder für die
-            Unterkunftssuche nicht erforderlichen personenbezogenen Daten
+            Campingsuche nicht erforderlichen personenbezogenen Daten
             eingeben.
           </p>
 
@@ -181,7 +181,7 @@ export default function DatenschutzPage() {
             Soweit die Verarbeitung auf unseren berechtigten Interessen
             beruht, erfolgt sie gemäß Art. 6 Abs. 1 lit. f DSGVO. Unser
             berechtigtes Interesse besteht darin, natürlich formulierte
-            Suchanfragen in für die Unterkunftssuche geeignete Kriterien
+            Suchanfragen in für die Campingsuche geeignete Kriterien
             umzuwandeln und dadurch die Suchfunktion bereitzustellen.
           </p>
         </section>
@@ -190,7 +190,7 @@ export default function DatenschutzPage() {
           <h2>6. Weiterleitung zu externen Anbietern</h2>
 
           <p>
-            LÜDIGO kann Links zu externen Unterkunfts-, Reise- oder
+            LÜDIGO kann Links zu externen Camping- und
             Buchungsanbietern enthalten. Wenn ein Nutzer einen solchen
             Link aufruft, verlässt er LÜDIGO. Für die anschließende
             Verarbeitung personenbezogener Daten ist grundsätzlich der
@@ -199,11 +199,7 @@ export default function DatenschutzPage() {
           </p>
 
           <p>
-            Sofern künftig Affiliate- oder Tracking-Technologien eingesetzt
-            werden, wird diese Datenschutzerklärung entsprechend ergänzt.
-            Soweit hierfür eine Einwilligung erforderlich ist, werden solche
-            Technologien erst nach Erteilung der erforderlichen Einwilligung
-            eingesetzt.
+            Angebotslinks können Affiliate-Weiterleitungen über das Partnernetzwerk Awin enthalten, insbesondere zu camping.info. Bei einem Klick öffnet sich die externe Partnerseite; LÜDIGO kann bei einer qualifizierten Buchung eine Provision erhalten. Die Camping-Merkliste wird im lokalen Speicher des Browsers gespeichert. Vor einer produktiven Veröffentlichung dieser Testversion werden die Angaben zu den tatsächlich verwendeten Diensten und Tracking-Verfahren geprüft.
           </p>
         </section>
 

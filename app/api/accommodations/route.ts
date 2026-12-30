@@ -9,6 +9,7 @@ import { nearbyCoastDistance } from '../../lib/search/coast-distance';
 import { featurePresentation } from '../../lib/feature-badges';
 import {sortAccommodations} from '../../lib/accommodation-view';
 import type {SortOption} from '../../lib/accommodation-types';
+import {campingListing,scopeCampingParams} from '../../lib/search/camping-scope';
 type Row = Record<string, unknown>;
 type PageBuilder = () => {
     range(from: number, to: number): PromiseLike<{
@@ -19,7 +20,7 @@ type PageBuilder = () => {
 const pageSize = 1000, maxPages = 500, maxRows = 50000;
 const number = (value: unknown): number | null => typeof value === 'number' || (typeof value === 'string' && value.trim() !== '') ? (Number.isFinite(Number(value)) && Number(value) >= 0 ? Number(value) : null) : null;
 const string = (value: unknown): string | null => typeof value === 'string' && value.trim() ? value.trim() : null;
-const warningsForSource: Record<string, string> = { accommodations: 'Die eigenen Unterkunftsdaten konnten nicht vollständig geladen werden.', camping_info_campsites: 'Die Campingdaten konnten nicht vollständig geladen werden.', expedia_accommodations: 'Die importierten Hoteldaten konnten nicht vollständig geladen werden.', features: 'Ein Teil der Ausstattungsdaten konnte nicht geladen werden.', accommodation_features: 'Ein Teil der Ausstattungsdaten konnte nicht geladen werden.' };
+const warningsForSource: Record<string, string> = { accommodations: 'Die eigenen Unterkunftsdaten konnten nicht vollständig geladen werden.', camping_info_campsites: 'Die Campingdaten konnten nicht vollständig geladen werden.', features: 'Ein Teil der Ausstattungsdaten konnte nicht geladen werden.', accommodation_features: 'Ein Teil der Ausstattungsdaten konnte nicht geladen werden.' };
 async function scan(build: PageBuilder, table: string, warnings: Set<string>): Promise<Row[]> {
     const rows: Row[] = [];
     let offset = 0;
@@ -50,7 +51,7 @@ function explicitNumberMatches(value: unknown, exact: number | null, min: number
     const current = number(value);
     return current !== null && (exact === null || current === exact) && (min === null || current >= min) && (max === null || current <= max);
 }
-function normalize(row: Row, source: 'own' | 'camping' | 'expedia', linked: ReadonlySet<string>, wanted: string[]): SearchResult | null {
+function normalize(row: Row, source: 'own' | 'camping', linked: ReadonlySet<string>, wanted: string[]): SearchResult | null {
     const id = number(row.id), name = string(row.name);
     if (id === null || !Number.isSafeInteger(id) || !name)
         return null;
@@ -65,7 +66,7 @@ function normalize(row: Row, source: 'own' | 'camping' | 'expedia', linked: Read
     const reviewScale = scale === 5 ? 5 : 10;
     const validRating = rating !== null && rating <= reviewScale ? rating : null;
     const fields: SearchResult = {
-        id: source === 'camping' ? -id : source === 'expedia' ? -1000000000 - id : id,
+        id: source === 'camping' ? -id : id,
         name, city: string(row.city), region: string(row.region), country: string(row.country),
         accommodation_type: source === 'camping' ? 'campsite' : string(row.accommodation_type),
         description: string(row.description), image_url: string(row.image_url),
@@ -73,7 +74,7 @@ function normalize(row: Row, source: 'own' | 'camping' | 'expedia', linked: Read
         price_min: number(row.price_min), price_max: number(row.price_max), partner_price: source === 'camping' ? number(row.price) : null,
         currency: string(row.currency), review_score: validRating, review_scale: reviewScale, review_normalized: validRating === null ? null : validRating / reviewScale * 10,
         review_count: number(row.review_count), hotel_stars: number(row.hotel_stars), max_guests: number(row.max_guests), apartment_bedrooms: number(row.apartment_bedrooms),
-        is_featured: row.is_featured === true, provider_name: source === 'camping' ? 'camping.info' : source === 'expedia' ? 'Expedia' : string(row.provider_name),
+        is_featured: row.is_featured === true, provider_name: source === 'camping' ? 'camping.info' : string(row.provider_name),
         feature_states: states, features: Object.keys(states).filter(key => states[key] === true), coast_distance_m:coastDistance,
         available_months: Array.isArray(row.available_months) ? row.available_months.map(Number).filter(value => Number.isInteger(value) && value >= 1 && value <= 12) : null,
     };
@@ -131,7 +132,7 @@ function rank(item: SearchResult, c: SearchCriteria): number {
 export async function GET(request: Request) {
     let c: SearchCriteria;
     try {
-        c = readSearchCriteria(new URL(request.url).searchParams);
+        c = readSearchCriteria(scopeCampingParams(new URL(request.url).searchParams));
     }
     catch (error) {
         return Response.json({ error: error instanceof Error ? error.message : 'Ungültige Suchkriterien.' }, { status: 400 });
@@ -142,8 +143,8 @@ export async function GET(request: Request) {
     const sourceStates: Record<string, string> = {};
     try {
         const supabase = await createClient();
-        const ownRows = await scan(() => supabase.from('accommodations').select('*').eq('is_active', true).order('id', { ascending: true }), 'accommodations', warnings);
-        const relevant = ownRows.filter(row => geoMatches(row, c) && (!c.type || row.accommodation_type === c.type));
+        const ownRows = await scan(() => supabase.from('accommodations').select('*').eq('is_active', true).eq('accommodation_type','campsite').order('id', { ascending: true }), 'accommodations', warnings);
+        const relevant = ownRows.filter(row => typeof row.country==='string' && campingListing({accommodation_type:String(row.accommodation_type),country:row.country}) && geoMatches(row,c));
         const lookup = [...new Set([...requested, ...knownFeatures].flatMap(featureAliases))];
         const featureRows = await scan(() => supabase.from('features').select('id,key').in('key', lookup).order('id', { ascending: true }), 'features', warnings);
         const keyById = new Map(featureRows.map(row => [Number(row.id), canonicalFeature(String(row.key))]));
@@ -181,7 +182,7 @@ export async function GET(request: Request) {
                 const client = getCampingSupabase();
                 const rows = await scan(() => client.from('camping_info_campsites').select('*').order('id', { ascending: true }), 'camping_info_campsites', warnings);
                 for (const row of rows) {
-                    if (!geoMatches(row, c))
+                    if (!geoMatches(row, c) || !campingListing({accommodation_type:'campsite',country:string(row.country)}) || !string(row.affiliate_url))
                         continue;
                     const item = normalize(row, 'camping', new Set(), requested);
                     if (item)
@@ -194,26 +195,6 @@ export async function GET(request: Request) {
                 sourceStates.camping = 'unavailable';
             }
         })(),
-        (async () => {
-            if (c.type && c.type !== 'hotel' || c.excludedTypes.includes('hotel'))
-                return;
-            try {
-                const client = getCampingSupabase();
-                const rows = await scan(() => client.from('expedia_accommodations').select('*').eq('is_active', true).eq('accommodation_type', 'hotel').order('id', { ascending: true }), 'expedia_accommodations', warnings);
-                for (const row of rows) {
-                    if (!geoMatches(row, c) || !string(row.affiliate_url))
-                        continue;
-                    const item = normalize(row, 'expedia', new Set(), requested);
-                    if (item)
-                        all.push(item);
-                }
-                sourceStates.expedia = warnings.has(warningsForSource.expedia_accommodations) ? 'partial' : 'loaded';
-            }
-            catch {
-                warnings.add(warningsForSource.expedia_accommodations);
-                sourceStates.expedia = 'unavailable';
-            }
-        })(),
     ]);
     // Each source proves its own facts. Missing relation rows in one source never stop the others.
     for (const item of all)
@@ -222,7 +203,13 @@ export async function GET(request: Request) {
                 known.add(key);
     const missing = c.hard.filter(key => !known.has(key) || !all.some(item=>typeof item.feature_states?.[key]==='boolean'));
     if(missing.length)warnings.add(`Für diese Pflichtmerkmale fehlen im passenden Datenbestand bestätigte Angaben: ${missing.map(key=>featurePresentation[key]?.label??'besonderes Ausstattungsmerkmal').join(', ')}.`);
-    const candidates = missing.length ? [] : all.filter(item => matches(item, c));
+    const candidates = missing.length ? [] : all.filter(item => campingListing(item) && matches(item, c));
+    // Unverified mobilheim offers may only appear in a separate, clearly labelled list.
+    const isMobileSearch=c.hard.includes('camping_mobile_home');
+    const relaxed={...c,hard:c.hard.filter(key=>key!=='camping_mobile_home')};
+    const alternatives=isMobileSearch&&!candidates.length&&c.params.has('country')&&(c.number('page')??1)===1
+      ? all.filter(item=>campingListing(item)&&item.feature_states?.camping_mobile_home!==true&&item.feature_states?.camping_mobile_home!==false&&matches(item,relaxed)).sort((a,b)=>rank(b,relaxed)-rank(a,relaxed)||a.id-b.id).slice(0,6):[];
+    if(isMobileSearch&&!candidates.length)warnings.add('Für Mobilheime fehlen derzeit bestätigte Angaben im Partnerbestand. Eine Verfügbarkeit von Mobilheimen kann nur beim Anbieter geprüft werden.');
     const priceRequired=['min_price','max_price','min_price_per_night','max_price_per_night','min_total_price','max_total_price','total_budget'].some(key=>c.number(key)!==null);
     if(!candidates.length&&all.length&&priceRequired&&all.every(item=>item.price_min===null||item.price_min===undefined))
         warnings.add('Für den Preisfilter fehlen bestätigte Preise pro Nacht. Die vorhandenen Partnerpreisangaben haben keine bestätigte Preisbasis.');
@@ -233,5 +220,5 @@ export async function GET(request: Request) {
         warnings.add('Nicht alle Unterkünfte enthalten bestätigte Angaben zu deinen Pflichtkriterien. Unbekannte Angaben erfüllen keine Pflichtfilter.');
     const page=c.number('page')??1,limit=c.number('page_size')??60;
     const sorted=sortAccommodations(candidates,(c.params.get('sort')??'best') as SortOption);
-    return Response.json({ accommodations: sorted.slice((page-1)*limit,page*limit),total:sorted.length,next_page:page*limit<sorted.length?page+1:null,missing_features: missing, warnings: [...warnings], sources: sourceStates, availability: { status: 'not_checked', check_in: c.params.get('check_in'), check_out: c.params.get('check_out'), nights: c.number('nights') } });
+    return Response.json({ alternatives, accommodations: sorted.slice((page-1)*limit,page*limit),total:sorted.length,next_page:page*limit<sorted.length?page+1:null,missing_features: missing, warnings: [...warnings], sources: sourceStates, availability: { status: 'not_checked', check_in: c.params.get('check_in'), check_out: c.params.get('check_out'), nights: c.number('nights') } });
 }

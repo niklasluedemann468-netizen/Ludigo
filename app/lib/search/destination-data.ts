@@ -29,9 +29,8 @@ export async function destinationData(query: string): Promise<Destination[]> {
     const target = placeIntent(query), pattern = target?.replace(/[\\%_]/g, '\\$&');
     for (const field of (target ? ['city', 'region', 'country'] as const : [null] as const)) {
         const results = await Promise.allSettled([
-            (async () => { const client = await createClient(); return read(() => { let q = client.from('accommodations').select('id,city,region,country').eq('is_active', true).order('id', { ascending: true }); return field && pattern ? q.ilike(field, pattern) : q; }); })(),
+            (async () => { const client = await createClient(); return read(() => { let q = client.from('accommodations').select('id,city,region,country').eq('is_active', true).eq('accommodation_type','campsite').order('id', { ascending: true }); return field && pattern ? q.ilike(field, pattern) : q; }); })(),
             (async () => { const client = getCampingSupabase(); return read(() => { let q = client.from('camping_info_campsites').select('id,city,region,country').order('id', { ascending: true }); return field && pattern ? q.ilike(field, pattern) : q; }); })(),
-            (async () => { const client = getCampingSupabase(); return read(() => { let q = client.from('expedia_accommodations').select('id,city,region,country').eq('is_active', true).order('id', { ascending: true }); return field && pattern ? q.ilike(field, pattern) : q; }); })(),
         ]);
         const rows = results.flatMap(result => result.status === 'fulfilled' ? result.value : []);
         if (rows.length)
