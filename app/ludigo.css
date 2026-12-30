@@ -243,3 +243,172 @@
 @media(max-width:720px){.site-header.wrap{height:auto;min-height:80px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 12px;padding-top:13px;padding-bottom:8px}.site-header nav{display:flex!important;grid-column:1/-1;grid-row:2;gap:17px;overflow-x:auto;max-width:100%;font-size:12px;scrollbar-width:thin}.site-header nav a{min-height:41px}.site-header .saved-nav{grid-row:1;grid-column:2;font-size:11px}.site-header .brand-logo{width:150px}.site-header .saved-nav .icon{width:16px}.camping-product-grid{grid-template-columns:1fr}.camping-product-card{display:grid;grid-template-columns:minmax(110px,.72fr) minmax(0,1.28fr)}.camping-product-card>img{height:100%;min-height:160px}.product-card-icon{display:none}.camping-product-card p{font-size:12px;margin-bottom:10px}.product-card-link{font-size:12px}.camping-product-card h3{font-size:17px}.destination-surprise{align-items:flex-start;flex-direction:column;padding:23px}}
 @media(max-width:480px){.search-tabs{gap:15px;margin-bottom:16px}.search-tabs a,.search-tabs button{font-size:11px;gap:5px}.search-tabs a .icon,.search-tabs button .icon{width:15px;height:15px}.camping-subhero.hero{min-height:345px}.camping-subhero .hero-copy{padding:29px 20px 60px;width:100%}.camping-subhero .hero-copy h1{font-size:39px}.camping-subhero .hero-description{font-size:14px}.camping-surprise-layout{margin-top:28px;margin-bottom:36px}.camping-surprise-layout aside{padding:18px}.surprise-wizard-body{padding:19px 15px}.surprise-progress{padding:17px 13px 0}.surprise-progress ol{gap:5px}.surprise-progress li{font-size:10px}.surprise-progress-track{margin-inline:-13px}.surprise-choice-grid{gap:8px}.surprise-choice{gap:6px;padding:10px 7px}.surprise-choice .icon{display:none}.surprise-choice strong{font-size:12px}.surprise-choice small{font-size:10px}.surprise-fields{grid-template-columns:1fr;gap:0}.surprise-idea{grid-template-columns:16px minmax(0,1fr);gap:8px;padding:12px}.surprise-idea .idea-icon{display:none}.surprise-idea h3{font-size:16px}.wizard-actions{flex-direction:column-reverse}.wizard-actions button{width:100%;justify-content:center}.surprise-review dl>div{grid-template-columns:1fr;gap:1px}.surprise-review dd{margin-bottom:4px}.surprise-review{padding:13px}.surprise-form legend small{display:block;margin:3px 0 0}.camping-faq{padding-block:25px 40px}.camping-product-card>div{padding:14px}.camping-product-card h3{font-size:16px}.camping-product-card>img{min-height:150px}}
 @media(prefers-reduced-motion:reduce){.surprise-progress-track>div,.camping-product-card{transition:none}}
+
+/* Camping growth: themes, verified location details and partner operations. */
+.site-header nav{gap:clamp(12px,1.8vw,26px)}
+.site-header nav a{font-size:clamp(11px,1vw,13px)}
+.preview-bar{gap:15px;flex-wrap:wrap}
+.preview-bar>a{display:inline-flex;align-items:center;color:var(--green-dark);font-weight:750}
+.camping-theme-section{margin-block:52px 60px}
+.camping-theme-section .section-heading{margin-bottom:20px}
+.camping-theme-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
+.camping-theme-card{height:clamp(210px,21vw,290px);border-radius:16px;position:relative;isolation:isolate;overflow:hidden;color:#fff;display:flex;align-items:flex-end;background:#173d30}
+.camping-theme-card:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#0d322a00 20%,#08261bef 95%)}
+.camping-theme-card>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform .35s ease}
+.camping-theme-card:hover img{transform:scale(1.05)}
+.camping-theme-card>div{width:100%;padding:20px}
+.camping-theme-card>div>.icon{width:26px;height:26px;margin-bottom:8px;color:#dceccc}
+.camping-theme-card h3{margin:0 0 6px;font-size:clamp(17px,2vw,24px);font-weight:750;line-height:1.2;letter-spacing:-.4px}
+.camping-theme-card span{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#eff4e8}
+.camping-theme-card span .icon{width:17px}
+.camping-extra-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-top:16px}
+.camping-extra{display:flex;gap:14px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:13px;padding:17px 19px}
+.camping-extra>.icon:first-child{width:36px;height:36px;padding:8px;background:var(--mint);color:var(--green-dark);border-radius:10px}
+.camping-extra>.icon:last-child{margin-left:auto;color:var(--green-dark)}
+.camping-extra h3{font-size:15px;margin-bottom:3px}
+.camping-extra p{font-size:12px;color:var(--muted)}
+.camping-extra:hover{background:#edf3e6}
+.theme-active{display:flex;align-items:center;gap:10px;margin-top:17px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--mint);font-size:12px}
+.theme-active .icon{width:17px;color:var(--green-dark)}
+.theme-active a{margin-left:auto;white-space:nowrap;font-weight:700;text-decoration:underline}
+.theme-tips{margin-block:48px 55px;padding:28px 32px;background:var(--mint);border-radius:19px}
+.theme-tips ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));list-style:none;padding:0;gap:23px;margin:26px 0}
+.theme-tips li{display:flex;gap:12px;font-size:14px;line-height:1.65;color:var(--ink)}
+.theme-tips li span{width:30px;height:30px;flex:0 0 30px;display:grid;place-items:center;background:var(--green-dark);color:#fff;border-radius:50%;font-weight:750}
+.theme-tips>p{margin:18px 0;color:var(--muted)}
+.detail-card-link{display:flex!important;gap:12px;align-items:center;justify-content:space-between;margin:0!important;color:var(--green-dark);font-weight:700}
+.detail-card-link .icon{width:17px;height:17px}
+.camp-map-empty,.camp-map-start{margin:16px 0 26px;background:#eff4e9;border:1px solid var(--line);border-radius:14px;padding:19px;display:flex;align-items:center;gap:14px}
+.camp-map-start{justify-content:space-between;gap:20px}
+.camp-map-start>div{display:flex;gap:14px;align-items:flex-start}
+.camp-map-start>div>.icon,.camp-map-empty>.icon{width:28px;height:28px;color:var(--green)}
+.camp-map-start h3{font-size:17px;margin-bottom:5px}
+.camp-map-start p,.camp-map-empty p{color:var(--muted);font-size:13px;line-height:1.55}
+.camp-map-start .primary-button{white-space:nowrap;min-height:44px}
+.camp-map{border:1px solid var(--line);background:#fff;margin:16px 0 27px;border-radius:14px;overflow:hidden}
+.camp-map-header{padding:16px 18px;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.camp-map-header h3{font-size:16px}
+.camp-map-header p{font-size:12px;color:var(--muted);margin-top:5px}
+.camp-map-header button{min-height:42px}
+.camp-map-frame{height:430px;position:relative;overflow:hidden;background:#dce8df;touch-action:pan-y;cursor:grab;isolation:isolate}
+.camp-map-frame:active{cursor:grabbing}
+.camp-map-tile{position:absolute;width:256px;height:256px;max-width:none;pointer-events:none;user-select:none;z-index:0}
+.camp-map-marker{position:absolute;z-index:2;transform:translate(-50%,-85%);width:29px;height:29px;border:2px solid #fff;background:var(--green-dark);color:#fff;border-radius:50% 50% 50% 3px;box-shadow:0 2px 6px #163c3160;display:grid;place-items:center;padding:0;rotate:-0deg}
+.camp-map-marker>.icon{width:17px;height:17px;stroke-width:1.8}
+.camp-map-marker.active,.camp-map-marker:hover,.camp-map-marker:focus-visible{background:#c1882b;z-index:3;transform:translate(-50%,-85%) scale(1.15)}
+.camp-map-controls{position:absolute;left:11px;top:11px;z-index:4;display:flex;flex-direction:column;gap:4px;padding:5px;background:#fff;border-radius:8px;box-shadow:0 2px 8px #18352b42}
+.camp-map-controls button{display:grid;place-items:center;width:34px;height:34px;border:1px solid var(--line);border-radius:4px;background:#fff;font-size:21px;font-weight:700;color:var(--ink);touch-action:manipulation}
+.camp-map-controls button:disabled{opacity:.5}
+.camp-map-controls button:hover{background:var(--mint)}
+.camp-map-arrows{display:grid;grid-template-columns:repeat(2,34px);gap:3px;border-top:1px solid var(--line);padding-top:4px}
+.camp-map-controls>button{width:71px}
+.camp-map-attribution{position:absolute;bottom:0;right:0;z-index:4;background:#fffffff0;padding:4px 8px;font-size:10px;color:#18423c}
+.camp-map-attribution a{text-decoration:underline}
+.camp-map-error{position:absolute;bottom:25px;left:8px;max-width:65%;z-index:4;font-size:11px;background:#fff;padding:6px;border-radius:6px;box-shadow:0 2px 9px #0002}
+.camp-map-selection{padding:16px 18px}
+.camp-map-selection>label{display:block;font-weight:700;font-size:13px;margin-bottom:7px}
+.camp-map-selection>select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:9px;color:var(--ink);background:#fff;font-size:14px}
+.camp-map-selected{display:flex;justify-content:space-between;align-items:start;gap:17px;margin-top:15px}
+.camp-map-selected p{font-size:12px;color:var(--muted);margin:4px 0}
+.camp-map-selected small{color:var(--muted);font-size:11px}
+.camp-map-selected>div:last-child{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:9px}
+.camp-map-selected .secondary-button,.camp-map-selected .primary-button{min-height:40px;font-size:11px;padding:10px 12px}
+.camp-map-note{font-size:11px;color:var(--muted);padding:0 18px 13px}
+.camp-breadcrumb{display:flex;flex-wrap:wrap;gap:8px;font-size:12px;color:var(--muted);margin-bottom:22px;overflow-wrap:anywhere}
+.camp-breadcrumb a{text-decoration:underline}
+.campsite-detail{padding-top:25px;padding-bottom:60px}
+.detail-title{display:flex;gap:22px;justify-content:space-between;align-items:flex-end;margin-bottom:24px}
+.detail-title h1{font-size:clamp(32px,4.2vw,56px);letter-spacing:-1.5px;margin:10px 0 8px;overflow-wrap:anywhere}
+.detail-title>div{min-width:0}
+.detail-title p:not(.eyebrow){font-size:14px;color:var(--muted)}
+.detail-title>button{flex-shrink:0;min-height:45px}
+.detail-title>button[aria-pressed=true]{background:var(--mint)}
+.detail-hero{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;margin-bottom:38px}
+.detail-photo{min-height:330px;height:100%;border-radius:20px;overflow:hidden;background:var(--mint)}
+.detail-photo img{width:100%;height:100%;max-height:490px;object-fit:cover}
+.detail-booking{background:white;border:1px solid var(--line);border-radius:20px;padding:25px;display:flex;flex-direction:column;align-items:start;gap:12px}
+.detail-booking h2{font-size:28px;letter-spacing:-.6px}
+.detail-booking>p:not(.eyebrow){color:var(--muted);font-size:14px;line-height:1.7}
+.detail-booking .detail-price{font-size:32px;color:var(--green-dark);line-height:1.2}
+.detail-booking-rule{height:1px;background:var(--line);width:100%}
+.detail-booking .primary-button{width:100%;justify-content:space-between;margin-top:auto;min-height:48px}
+.detail-booking small{font-size:11px;color:var(--muted)}
+.detail-sections{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,.55fr);gap:28px;align-items:start}
+.detail-sections h2{font-size:28px;margin:0 0 16px}
+.detail-sections section>p{font-size:15px;color:var(--muted);line-height:1.8;white-space:pre-line;overflow-wrap:anywhere;margin:0 0 27px}
+.detail-sections section>.live-features{margin:0 0 30px}
+.detail-sections aside{padding:21px;border-radius:13px;background:var(--mint)}
+.detail-sections aside h3{font-size:17px}
+.detail-sections aside ul{padding-left:18px;font-size:13px;color:var(--muted);line-height:1.7}
+.detail-comparison{border-top:1px solid var(--line);padding-block:29px;margin-top:20px}
+.detail-comparison>p{margin:12px 0;color:var(--muted);font-size:14px;max-width:760px}
+.detail-provider-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin-top:18px}
+.detail-provider-grid article{display:flex;flex-direction:column;gap:10px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px}
+.detail-provider-grid article p,.detail-provider-grid small{font-size:12px;color:var(--muted)}
+.detail-provider-grid article strong{font-size:18px}
+.detail-provider-grid article .secondary-button{margin-top:auto;font-size:12px;width:100%;justify-content:space-between}
+.offers-section,.offer-inspiration,.partner-intro{margin-block:44px 55px}
+.offers-empty{display:flex;align-items:flex-start;gap:22px;margin-top:20px;padding:32px;background:var(--mint);border:1px solid var(--line);border-radius:17px}
+.offer-empty-icon{width:62px;height:62px;flex-shrink:0;border-radius:14px;background:#fff;display:grid;place-items:center;color:var(--green-dark)}
+.offer-empty-icon .icon{width:31px;height:31px}
+.offers-empty h3{font-size:22px;margin-bottom:8px}
+.offers-empty p{max-width:750px;color:var(--muted);line-height:1.7;margin-bottom:20px}
+.offers-grid,.camping-benefits-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-block:21px}
+.offer-card{border:1px solid var(--line);border-radius:16px;background:#fff;overflow:hidden;display:flex;flex-direction:column}
+.offer-cover{height:190px;background:var(--mint);display:grid;place-items:center}
+.offer-cover img{height:100%;width:100%;object-fit:cover}
+.offer-cover>.icon{width:48px;height:48px;color:var(--green)}
+.offer-card>div:last-child{padding:18px;display:flex;flex-direction:column;gap:9px;flex:1}
+.offer-card h3{font-size:18px;overflow-wrap:anywhere}
+.offer-card p:not(.eyebrow){font-size:13px;color:var(--muted)}
+.offer-price{font-size:25px;color:var(--green-dark)}
+.offer-card .primary-button{margin-top:auto;justify-content:space-between;width:100%;font-size:12px}
+.offer-card small{font-size:10px;color:var(--muted)}
+.camping-benefits-grid>article,.offer-inspiration-card{display:flex;flex-direction:column;gap:9px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px}
+.camping-benefits-grid>article>.icon,.offer-inspiration-card>.icon{width:38px;height:38px;padding:8px;background:var(--mint);border-radius:10px;color:var(--green-dark)}
+.camping-benefits-grid h3{font-size:18px}
+.camping-benefits-grid p{font-size:14px;color:var(--muted);line-height:1.7}
+.offer-inspiration-card span{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--green-dark);font-size:12px;margin-top:auto;padding-top:10px;font-weight:700}
+.partner-intro>p{color:var(--muted);margin:18px 0}
+.business-dashboard{margin:24px auto 60px;max-width:1120px}
+.dash-heading h1{font-size:clamp(34px,5vw,57px);margin:9px 0 14px;letter-spacing:-2px}
+.dash-heading p:not(.eyebrow){color:var(--muted);max-width:800px}
+.dash-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:24px 0}
+.dash-kpis article{padding:19px;border-radius:13px;border:1px solid var(--line);background:#fff;display:flex;flex-direction:column;gap:8px}
+.dash-kpis article small{font-size:12px;line-height:1.4;color:var(--muted)}
+.dash-kpis article strong{font-size:31px;color:var(--green-dark);line-height:1.15;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.dash-kpis article span{font-size:11px;color:var(--muted)}
+.dash-panel{background:white;border:1px solid var(--line);border-radius:17px;padding:28px;margin-top:20px}
+.dash-panel h2{font-size:28px}
+.dash-panel .section-heading p{font-size:14px;max-width:760px}
+.dash-partner-table{margin-top:20px;border-top:1px solid var(--line)}
+.dash-partner-table article{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(110px,.9fr) minmax(60px,.55fr) auto;gap:12px;align-items:center;padding:15px 0;border-bottom:1px solid var(--line)}
+.dash-partner-table h3{font-size:17px}
+.dash-partner-table p,.dash-partner-table small{font-size:12px;color:var(--muted);line-height:1.6}
+.dash-partner-table article>strong{font-size:13px;font-weight:650}
+.partner-status{font-size:11px;font-weight:700;border-radius:6px;background:#fff0d6;color:#815614;padding:6px 9px;justify-self:start}
+.partner-status.active{background:var(--mint);color:var(--green-dark)}
+.dash-note{font-size:12px;color:var(--muted);line-height:1.65;margin:15px 0}
+.dash-toggle{display:flex;align-items:flex-start;gap:10px;font-weight:650;font-size:14px;margin:10px 0;line-height:1.6}
+.dash-toggle input{width:18px;height:18px;flex:0 0 18px;accent-color:var(--green);margin-top:2px}
+.dash-click-list{display:grid;gap:4px;list-style:none;margin:15px 0;padding:0}
+.dash-click-list li{display:flex;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:7px;background:var(--mint);font-size:13px;overflow-wrap:anywhere}
+.dash-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:15px}
+.dash-actions>.secondary-button{font-size:12px;min-height:44px}
+.dash-upload{display:flex;flex-wrap:wrap;align-items:center;gap:10px;border:1px dashed #a7beae;border-radius:11px;background:#f7faf4;padding:18px;margin-top:19px}
+.dash-upload .icon{width:23px;color:var(--green)}
+.dash-upload span{font-weight:750;font-size:14px}
+.dash-upload input{max-width:100%;font-size:13px;cursor:pointer}
+.report-mapping{margin-top:20px}
+.report-mapping>p{margin:14px 0;overflow-wrap:anywhere;font-size:14px}
+.report-mapping .surprise-fields{margin-top:14px}
+.report-total{background:var(--mint);border-radius:12px;padding:19px;overflow-wrap:anywhere}
+.report-total h3{font-size:16px;margin-bottom:13px}
+.report-total strong{font-size:23px;font-variant-numeric:tabular-nums;color:var(--green-dark)}
+.report-total small{display:block;color:var(--muted);font-size:12px;margin-top:10px;line-height:1.6}
+.biz-next{padding-left:22px;line-height:1.8;color:var(--muted);margin-top:18px}
+@media(max-width:1020px){.site-header.wrap{height:auto;min-height:80px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding-top:12px;padding-bottom:8px}.site-header nav{display:flex!important;grid-column:1/-1;grid-row:2;gap:20px;overflow-x:auto;max-width:100%;font-size:12px;scrollbar-width:thin}.site-header nav a{min-height:39px;font-size:12px}.site-header .saved-nav{grid-row:1;grid-column:2}.camping-theme-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.camping-theme-card{height:235px}.detail-provider-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.offers-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.camping-theme-section{margin-block:34px}.camping-theme-grid{gap:10px}.camping-theme-card{height:200px}.camping-theme-card>div{padding:14px}.camping-extra-grid,.theme-tips ul{grid-template-columns:1fr;gap:12px}.camping-extra{padding:15px}.theme-tips{padding:21px;margin-block:30px}.theme-tips ul{margin:18px 0}.theme-active{flex-wrap:wrap}.theme-active a{margin-left:0}.camp-map-header{flex-direction:column;align-items:flex-start}.camp-map-start{flex-direction:column;align-items:flex-start}.camp-map-start .primary-button{width:100%;justify-content:space-between}.camp-map-frame{height:355px}.camp-map-selected{flex-direction:column}.camp-map-selected>div:last-child{justify-content:flex-start}.detail-title{align-items:flex-start;flex-direction:column}.detail-title h1{font-size:35px}.detail-hero,.detail-sections{grid-template-columns:1fr;gap:16px}.detail-photo{min-height:235px;max-height:330px}.detail-booking{padding:19px}.detail-sections section>p{margin-bottom:23px}.detail-sections h2{font-size:25px}.detail-provider-grid,.camping-benefits-grid,.offers-grid{grid-template-columns:1fr}.offers-empty{padding:22px;gap:13px}.offer-empty-icon{width:40px;height:40px}.offer-empty-icon .icon{width:23px;height:23px}.offers-empty h3{font-size:19px}.offers-empty .primary-button{font-size:12px}.dash-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.dash-panel{padding:19px}.dash-partner-table article{grid-template-columns:minmax(0,1fr) auto;gap:8px}.dash-partner-table article>strong{grid-column:1}.dash-partner-table article .text-link{grid-column:2;font-size:11px}.dash-panel h2{font-size:24px}.preview-bar{gap:0 10px}}
+@media(max-width:440px){.camping-theme-card{height:174px}.camping-theme-card h3{font-size:17px}.camping-theme-card>div>.icon{width:20px;height:20px}.camping-theme-card span{font-size:11px}.camping-extra h3{font-size:14px}.camping-extra p{font-size:11px}.camp-map-controls button{width:29px;height:29px}.camp-map-controls>button{width:61px}.camp-map-arrows{grid-template-columns:repeat(2,29px)}.camp-map-attribution{font-size:9px}.camp-map-frame{height:325px}.camp-map-header,.camp-map-selection{padding:12px}.camp-map-note{padding:0 12px 12px}.offers-empty{flex-direction:column}.dash-kpis article{padding:13px}.dash-kpis article strong{font-size:24px}.dash-kpis article small{font-size:11px}.dash-panel{padding:15px}.dash-partner-table .text-link{display:inline-flex;flex-wrap:wrap;gap:4px}.partner-status{font-size:10px;padding:5px 6px}.business-dashboard{width:calc(100% - 30px)}}
+
+.footer-top>div{flex-wrap:wrap;justify-content:flex-end;gap:12px 19px;min-width:0}.results-toolbar>div{flex-wrap:wrap}.results-toolbar .filter-button{white-space:nowrap}.site-header nav{min-width:0}.camp-map-marker:focus-visible{outline:3px solid #fff;outline-offset:3px}.camp-map-frame .camp-map-marker{touch-action:manipulation}@media(max-width:760px){.footer-top>div{justify-content:flex-start}.preview-bar>a{font-size:11px}.results-toolbar>div{justify-content:flex-start}}

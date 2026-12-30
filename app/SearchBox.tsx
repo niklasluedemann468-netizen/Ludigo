@@ -21,6 +21,7 @@ import { parsePreferences } from "./lib/parsers/preferenceParser";
 
 import type { SearchResult,SortOption } from "./lib/accommodation-types";
 import AccommodationPage from "./components/AccommodationPage";
+import {applyThemeFilters,type CampingTheme} from "./lib/camping-themes";
 import {finishLocalCriteria,explicitDateRange} from "./lib/search/criteria";
 import {applyTextBudget} from "./lib/search/text-budget";
 import {applyScopedCriteria} from "./lib/search/scoped-criteria";
@@ -56,7 +57,7 @@ function containsWholeTerm(text: string, term: string): boolean {
   return regex.test(normalizedText);
 }
 
-export default function SearchBox({page='home',destination,initialMode='all',initialQuery=''}:{page?:import('./lib/camping-pages').CampingPage;destination?:import('./lib/camping-pages').CampingDestination;initialMode?:CampingMode;initialQuery?:string}={}) {
+export default function SearchBox({page='home',destination,theme,initialMode='all',initialQuery=''}:{page?:import('./lib/camping-pages').CampingPage;destination?:import('./lib/camping-pages').CampingDestination;theme?:CampingTheme;initialMode?:CampingMode;initialQuery?:string}={}) {
   const [selectedAccommodationType, setSelectedAccommodationType] =
   useState<"campsite" | "holiday_apartment" | "hotel" | null>("campsite");
   const [campingMode,setCampingMode]=useState<CampingMode>(initialMode);
@@ -102,6 +103,7 @@ function invalidateSearch(){
     const params=new URLSearchParams({type:'campsite',sort:'best',page:'1',page_size:'9'});
     if(destination)params.set('country',destination.country);
     if(initialMode==='mobile_home')params.set('must_feature','camping_mobile_home');
+    applyThemeFilters(params,theme);
     setIsSearching(true);
     fetch('/api/accommodations?'+params.toString(),{signal:controller.signal}).then(async response=>{
       const data=await response.json();
@@ -111,7 +113,7 @@ function invalidateSearch(){
       setMessage([data.total?data.total+' Campingplätze im Katalog.':'Keine bestätigten Treffer im Katalog.',...(data.warnings??[])].join(' '));
     }).catch(error=>{if(requestSequence.current===requestId&&!controller.signal.aborted)setMessage(error instanceof Error?error.message:'Campingkatalog momentan nicht verfügbar.');}).finally(()=>{if(requestSequence.current===requestId)setIsSearching(false);});
     return ()=>{controller.abort();requestSequence.current++;};
-  },[destination,initialMode]);
+  },[destination,initialMode,theme]);
 
   function startListening() {
   const SpeechRecognition =
@@ -10531,6 +10533,7 @@ cleanupSearchParams(params);
 
 const finished = finishLocalCriteria(params,query,{checkIn,checkOut,guests:adults+children+babies,requireCapacity:guestsChanged,selectedType:"campsite"});
 finished.params=scopeCampingParams(finished.params,campingMode,query);
+applyThemeFilters(finished.params,theme);
 if(requestSequence.current!==requestId)return;
 const understoodLocally = [...finished.params.keys()].some(key=>!['type','guests','currency','check_in','check_out','nights','year'].includes(key)&&(key!=='max_guests'||params.has('max_guests'))) || params.has('nights') || explicitDateRange(query.toLowerCase())!==null;
 if(aiNeedsClarification)throw new Error('Dein Reisewunsch ist mehrdeutig. Bitte nenne das Reiseziel und die Kriterien genauer.');
@@ -10591,7 +10594,7 @@ setMessage([summary,...warnings].join(" "));
     finally{if(requestSequence.current===requestId)setIsSearching(false);}
   }
   return <AccommodationPage
-    page={page} destination={destination} query={query} onQueryChange={value=>{invalidateSearch();setQuery(value);}}
+    page={page} destination={destination} theme={theme} query={query} onQueryChange={value=>{invalidateSearch();setQuery(value);}}
     selectedType={selectedAccommodationType} onTypeChange={()=>{invalidateSearch();setSelectedAccommodationType("campsite");}}
     campingMode={campingMode} onCampingModeChange={mode=>{invalidateSearch();setCampingMode(mode);}} alternatives={alternatives}
     checkIn={checkIn} checkOut={checkOut} onCheckInChange={value=>{invalidateSearch();setCheckIn(value);}} onCheckOutChange={value=>{invalidateSearch();setCheckOut(value);}}

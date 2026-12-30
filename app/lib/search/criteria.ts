@@ -8,14 +8,14 @@ export const apiKeys = new Set([
     'review_score', 'min_review_score', 'max_review_score', 'review_scale', 'hotel_stars', 'min_hotel_stars', 'max_hotel_stars',
     'bedrooms', 'min_bedrooms', 'max_bedrooms', 'feature', 'must_feature', 'preferred_feature', 'exclude_feature', 'exclude_accommodation_type',
     'near_sea', 'near_lake', 'near_mountains', 'dogs_allowed', 'has_pool',
-    'page','page_size','sort',
+    'page','page_size','sort','catalog_id',
 ]);
 const numericLimits: Record<string, [
     number,
     number,
     boolean?
 ]> = {
-    page:[1,1000000,true],page_size:[1,100,true],
+    page:[1,1000000,true],page_size:[1,100,true],catalog_id:[-Number.MAX_SAFE_INTEGER,Number.MAX_SAFE_INTEGER,true],
     month: [1, 12, true], year: [2000, 2200, true], nights: [1, 3650, true], guests: [1, 1000, true], max_guests: [1, 1000, true],
     min_price: [0, 10000000], max_price: [0, 10000000], min_price_per_night: [0, 10000000], max_price_per_night: [0, 10000000],
     min_total_price: [0, 100000000], max_total_price: [0, 100000000], total_budget: [0, 100000000],

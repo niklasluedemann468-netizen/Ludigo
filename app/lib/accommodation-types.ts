@@ -11,6 +11,10 @@ export type SearchResult = {
   accommodation_type?: string | null;
 
   description?: string | null;
+  latitude?:number|null;
+  longitude?:number|null;
+  property_key?:string|null;
+  partner_updated_at?:string|null;
   image_url?: string | null;
 
   price_min?: number | null;

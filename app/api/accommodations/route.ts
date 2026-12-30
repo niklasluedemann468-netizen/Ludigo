@@ -11,6 +11,8 @@ import {sortAccommodations} from '../../lib/accommodation-view';
 import type {SortOption} from '../../lib/accommodation-types';
 import {campingListing,scopeCampingParams} from '../../lib/search/camping-scope';
 import {readCampingPreviewFeed} from '../../lib/camping-preview-feed';
+import {readPartnerInventory} from '../../lib/partner-inventory';
+import {validCoordinate} from '../../lib/camping-map-geometry';
 type Row = Record<string, unknown>;
 type PageBuilder = () => {
     range(from: number, to: number): PromiseLike<{
@@ -71,6 +73,7 @@ function normalize(row: Row, source: 'own' | 'camping', linked: ReadonlySet<stri
         name, city: string(row.city), region: string(row.region), country: string(row.country),
         accommodation_type: source === 'camping' ? 'campsite' : string(row.accommodation_type),
         description: string(row.description), image_url: string(row.image_url),
+        latitude:validCoordinate(row.latitude,-85,85),longitude:validCoordinate(row.longitude,-180,180),property_key:string(row.property_key),
         affiliate_url: string(row.affiliate_url), booking_url: string(row.booking_url), website_url: string(row.website_url),
         price_min: number(row.price_min), price_max: number(row.price_max), partner_price: source === 'camping' ? number(row.price) : null,
         currency: string(row.currency), review_score: validRating, review_scale: reviewScale, review_normalized: validRating === null ? null : validRating / reviewScale * 10,
@@ -88,6 +91,7 @@ function normalize(row: Row, source: 'own' | 'camping', linked: ReadonlySet<stri
     return fields;
 }
 function matches(item: SearchResult, c: SearchCriteria): boolean {
+    if(c.number('catalog_id')!==null&&item.id!==c.number('catalog_id'))return false;
     if (!geoMatches(item as unknown as Row, c))
         return false;
     if (c.type && item.accommodation_type !== c.type)
@@ -145,7 +149,7 @@ export async function GET(request: Request) {
     try {
         const supabase = await createClient();
         const ownRows = await scan(() => supabase.from('accommodations').select('*').eq('is_active', true).eq('accommodation_type','campsite').order('id', { ascending: true }), 'accommodations', warnings);
-        const relevant = ownRows.filter(row => typeof row.country==='string' && campingListing({accommodation_type:String(row.accommodation_type),country:row.country}) && geoMatches(row,c));
+        const relevant = ownRows.filter(row => (c.number('catalog_id')===null||Number(row.id)===c.number('catalog_id'))&&typeof row.country==='string' && campingListing({accommodation_type:String(row.accommodation_type),country:row.country}) && geoMatches(row,c));
         const lookup = [...new Set([...requested, ...knownFeatures].flatMap(featureAliases))];
         const featureRows = await scan(() => supabase.from('features').select('id,key').in('key', lookup).order('id', { ascending: true }), 'features', warnings);
         const keyById = new Map(featureRows.map(row => [Number(row.id), canonicalFeature(String(row.key))]));
@@ -184,7 +188,7 @@ export async function GET(request: Request) {
                 const rows=preview?readCampingPreviewFeed():await (async()=>{const client=getCampingSupabase();return scan(()=>client.from('camping_info_campsites').select('*').order('id',{ascending:true}),'camping_info_campsites',warnings);})();
                 if(preview)warnings.add('Testversion: gespeicherter Camping.info-Partnerfeed. Preise und Verfügbarkeit beim Partner prüfen.');
                 for (const row of rows) {
-                    if (!geoMatches(row, c) || !campingListing({accommodation_type:'campsite',country:string(row.country)}) || !string(row.affiliate_url))
+                    if ((c.number('catalog_id')!==null&&-Number(row.id)!==c.number('catalog_id')) || !geoMatches(row, c) || !campingListing({accommodation_type:'campsite',country:string(row.country)}) || !string(row.affiliate_url))
                         continue;
                     const item = normalize(row, 'camping', new Set(), requested);
                     if (item)
@@ -198,6 +202,9 @@ export async function GET(request: Request) {
             }
         })(),
     ]);
+    const authorizedPartners=readPartnerInventory();
+    for(const entry of authorizedPartners)if(geoMatches(entry.listing as unknown as Row,c)&&(c.number('catalog_id')===null||entry.listing.id===c.number('catalog_id')))all.push(entry.listing);
+    sourceStates.partners=authorizedPartners.length?'loaded':'not_connected';
     // Each source proves its own facts. Missing relation rows in one source never stop the others.
     for (const item of all)
         for (const [key, value] of Object.entries(item.feature_states ?? {}))
@@ -222,5 +229,8 @@ export async function GET(request: Request) {
         warnings.add('Nicht alle Unterkünfte enthalten bestätigte Angaben zu deinen Pflichtkriterien. Unbekannte Angaben erfüllen keine Pflichtfilter.');
     const page=c.number('page')??1,limit=c.number('page_size')??60;
     const sorted=sortAccommodations(candidates,(c.params.get('sort')??'best') as SortOption);
-    return Response.json({ alternatives, accommodations: sorted.slice((page-1)*limit,page*limit),total:sorted.length,next_page:page*limit<sorted.length?page+1:null,missing_features: missing, warnings: [...warnings], sources: sourceStates, availability: { status: 'not_checked', check_in: c.params.get('check_in'), check_out: c.params.get('check_out'), nights: c.number('nights') } });
+    const pageItems=sorted.slice((page-1)*limit,page*limit);
+    const detail=c.number('catalog_id')!==null?pageItems[0]:undefined;
+    const related=detail?.property_key?authorizedPartners.map(entry=>entry.listing).filter(item=>item.property_key===detail.property_key&&item.country===detail.country&&item.id!==detail.id):[];
+    return Response.json({ alternatives, accommodations: pageItems, related_offers: related,total:sorted.length,next_page:page*limit<sorted.length?page+1:null,missing_features: missing, warnings: [...warnings], sources: sourceStates, availability: { status: 'not_checked', check_in: c.params.get('check_in'), check_out: c.params.get('check_out'), nights: c.number('nights') } });
 }

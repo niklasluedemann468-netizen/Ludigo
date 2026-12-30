@@ -1,4 +1,4 @@
-export type CampingPage = 'home' | 'camping' | 'mobile' | 'destination';
+export type CampingPage = 'home' | 'camping' | 'mobile' | 'destination' | 'theme';
 export const destinations = [
  {slug:'italien',country:'Italien',description:'Gardasee, Adria und die Küsten des Südens',icon:'sea'},
  {slug:'kroatien',country:'Kroatien',description:'Adriaküste, Inseln und türkisblaues Meer',icon:'sea'},

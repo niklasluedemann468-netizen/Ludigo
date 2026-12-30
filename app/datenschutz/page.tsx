@@ -199,9 +199,9 @@ export default function DatenschutzPage() {
           </p>
 
           <p>
-            Angebotslinks können Affiliate-Weiterleitungen über das Partnernetzwerk Awin enthalten, insbesondere zu camping.info. Bei einem Klick öffnet sich die externe Partnerseite; LÜDIGO kann bei einer qualifizierten Buchung eine Provision erhalten. Die Camping-Merkliste wird im lokalen Speicher des Browsers gespeichert. Vor einer produktiven Veröffentlichung dieser Testversion werden die Angaben zu den tatsächlich verwendeten Diensten und Tracking-Verfahren geprüft.
+            Angebotslinks können Affiliate-Weiterleitungen über das Partnernetzwerk Awin enthalten, insbesondere zu camping.info. Bei einem Klick öffnet sich die externe Partnerseite; LÜDIGO kann bei einer qualifizierten Buchung eine Provision erhalten. Die Camping-Merkliste wird im lokalen Speicher des Browsers gespeichert. Die Partnerlinks können eine feste Klickreferenz enthalten, die ausschließlich die Platzierung und Test- oder Live-Umgebung bezeichnet; sie enthält keine individuellen Nutzerkennungen. Vor einer produktiven Veröffentlichung dieser Testversion werden die tatsächlich verwendeten Dienste und Tracking-Verfahren geprüft.
           </p>
-        </section>
+        <p>Eine Kartenansicht wird nur nach Auswahl der Schaltfläche „Karte laden“ angezeigt. Der Browser ruft dann Kartenkacheln von OpenStreetMap ab; dabei werden technisch erforderliche Verbindungsdaten (z. B. IP-Adresse und Seitenherkunft) an den Kartendienst übermittelt. Weitere Informationen: <a href="https://osmfoundation.org/wiki/Privacy_Policy" target="_blank" rel="noopener noreferrer">Datenschutzerklärung der OpenStreetMap Foundation</a>. Die Karte ist optional; die Campingplatzliste funktioniert auch ohne sie.</p><p>In der geschützten Testversion kann die lokale Testklickmessung freiwillig aktiviert werden. Die Zähler werden lediglich im Sitzungsspeicher des Browser-Tabs gehalten und können im internen Testbereich gelöscht werden. Importierte CSV-Provisionsberichte werden lokal im Browser verarbeitet, nicht hochgeladen und beim Verlassen des Bereichs verworfen.</p></section>
 
         <section style={{ marginBottom: "38px" }}>
           <h2>7. Speicherdauer</h2>
