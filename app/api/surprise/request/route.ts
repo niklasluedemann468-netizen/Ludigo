@@ -152,7 +152,7 @@ export async function POST(request: NextRequest) {
       typeof campingType!=="string" || !["Stellplatz (Wohnmobil/Wohnwagen)","Zeltstellplatz","Mobilheim","Offen für alles auf dem Campingplatz"].includes(campingType) ||
       !isDate(startDate) ||
       !isDate(endDate) ||
-      endDate < startDate ||
+      endDate <= startDate ||
       !validTravelers ||
       !validBudget ||
       !validPreferences ||

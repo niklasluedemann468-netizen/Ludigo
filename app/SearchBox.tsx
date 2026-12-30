@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { cities } from "./data/cities";
 import { locations } from "./data/locations";
 import { boardTypes } from "./data/boardTypes";
@@ -56,15 +56,15 @@ function containsWholeTerm(text: string, term: string): boolean {
   return regex.test(normalizedText);
 }
 
-export default function SearchBox() {
+export default function SearchBox({page='home',destination,initialMode='all',initialQuery=''}:{page?:import('./lib/camping-pages').CampingPage;destination?:import('./lib/camping-pages').CampingDestination;initialMode?:CampingMode;initialQuery?:string}={}) {
   const [selectedAccommodationType, setSelectedAccommodationType] =
   useState<"campsite" | "holiday_apartment" | "hotel" | null>("campsite");
-  const [campingMode,setCampingMode]=useState<CampingMode>("all");
+  const [campingMode,setCampingMode]=useState<CampingMode>(initialMode);
   const [alternatives,setAlternatives]=useState<SearchResult[]>([]);
   const [adults, setAdults] = useState(2);
   const [children, setChildren] = useState(0);
   const [babies, setBabies] = useState(0);
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(initialQuery);
   const [results, setResults] = useState<SearchResult[]>([]);
   const [message, setMessage] = useState("");
   const [isSearching, setIsSearching] = useState(false);
@@ -94,6 +94,24 @@ function invalidateSearch(){
   requestSequence.current++;
   setResults([]);setAlternatives([]);setTotalCount(0);setNextPage(null);setLastParams('');setMessage('');setIsSearching(false);
 }
+
+  // Show real partner-catalog entries on entry; these are not live availability results.
+  useEffect(()=>{
+    const requestId=++requestSequence.current;
+    const controller=new AbortController();
+    const params=new URLSearchParams({type:'campsite',sort:'best',page:'1',page_size:'9'});
+    if(destination)params.set('country',destination.country);
+    if(initialMode==='mobile_home')params.set('must_feature','camping_mobile_home');
+    setIsSearching(true);
+    fetch('/api/accommodations?'+params.toString(),{signal:controller.signal}).then(async response=>{
+      const data=await response.json();
+      if(requestSequence.current!==requestId)return;
+      if(!response.ok)throw new Error(data.error||'Campingkatalog momentan nicht verfügbar.');
+      setResults(data.accommodations??[]);setAlternatives(data.alternatives??[]);setTotalCount(data.total??0);setNextPage(data.next_page??null);setLastParams(params.toString());
+      setMessage([data.total?data.total+' Campingplätze im Katalog.':'Keine bestätigten Treffer im Katalog.',...(data.warnings??[])].join(' '));
+    }).catch(error=>{if(requestSequence.current===requestId&&!controller.signal.aborted)setMessage(error instanceof Error?error.message:'Campingkatalog momentan nicht verfügbar.');}).finally(()=>{if(requestSequence.current===requestId)setIsSearching(false);});
+    return ()=>{controller.abort();requestSequence.current++;};
+  },[destination,initialMode]);
 
   function startListening() {
   const SpeechRecognition =
@@ -10573,7 +10591,7 @@ setMessage([summary,...warnings].join(" "));
     finally{if(requestSequence.current===requestId)setIsSearching(false);}
   }
   return <AccommodationPage
-    query={query} onQueryChange={value=>{invalidateSearch();setQuery(value);}}
+    page={page} destination={destination} query={query} onQueryChange={value=>{invalidateSearch();setQuery(value);}}
     selectedType={selectedAccommodationType} onTypeChange={()=>{invalidateSearch();setSelectedAccommodationType("campsite");}}
     campingMode={campingMode} onCampingModeChange={mode=>{invalidateSearch();setCampingMode(mode);}} alternatives={alternatives}
     checkIn={checkIn} checkOut={checkOut} onCheckInChange={value=>{invalidateSearch();setCheckIn(value);}} onCheckOutChange={value=>{invalidateSearch();setCheckOut(value);}}
